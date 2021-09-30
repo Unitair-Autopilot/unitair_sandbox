@@ -1,0 +1,79 @@
+################################################################################
+# Configuration for a `unitair::guidance::Planner` object
+################################################################################
+planner:
+  # Temporal discretization size for the prediction model
+  timestep: 0.01  # s
+  # Total time into the future to optimize over
+  horizon: 4  # s
+  # (prox_tol only affects MPC between optimizations and is thus irrelevant to `gentraj`)
+  prox_tol: 5
+  # Maximum relative cost improvement between iterations for which the plan is considered converged
+  cost_tol: 0
+  # Maximum number of iterations per optimization
+  max_iter: 100
+
+  ################################################################################
+  # Configuration for a `unitair::guidance::Model` object
+  ################################################################################
+  model:
+    ########################################
+    # Physics
+    ########################################
+    # Local gravitation in world-coordinates
+    gravity: [0, 0, -9.80665]  # m/s^2
+    # Total inertial mass
+    mass: 1.45  # kg
+    # Coefficient of lift
+    coeff_lift: 0  # N/(m/s)
+    # Coefficient of drag
+    coeff_drag: 0.001  # N/(m/s)
+    ########################################
+    # Constraints
+    ########################################
+    # Scale factor for constraint violation penalties
+    strictness: 1000
+    # Minimum allowed collective thrust command
+    min_thrust:  0  # N
+    # Nominal desired collective thrust command
+    nom_thrust: 14  # N
+    # Maximum allowed collective thrust command
+    max_thrust: 35  # N
+    # Maximum allowed angular velocity command magnitude on each axis
+    lim_angvel: [5, 5, 5]  # rad/s
+    ########################################
+    # Objectives
+    ########################################
+    # Importance weighting factor placed on aggressively off-nominal collective thrust commands
+    weight_thrust: 1  # $/N^2
+    # Importance weighting factors placed on aggressive angular velocity commands
+    weight_angvel: [25, 25, 25]  # $/(rad/s)^2
+    # Importance weighting factors placed on world-coordinate position tracking error
+    weight_poserr: [50, 50, 50]  # $/m^2
+    # Importance weighting factors placed on world-coordinate velocity tracking error
+    weight_velerr: [1, 1, 1]  # $/(m/s)^2
+    # Importance weighting factor placed on alignment of the thrust direction and reference velocity
+    weight_align_fore: 0  # $/rad
+    # Importance weighting factor placed on alignment of the lift direction and gravity
+    weight_align_nadir: 0  # $/rad
+
+################################################################################
+# Configuration for a `unitair::guidance::Reference` object
+################################################################################
+reference:
+  # Desired piecewise-linear positional trajectory in world-coordinates
+  times: [  0.0,     1.5,     3.0  ]  # s
+  path:  [[0,0,0], [1,0,0], [1,0,1]]  # m
+  # Signed-index of the point along the path to wrap the end of the path back onto
+  loop_index: -1
+
+################################################################################
+# Configuration for a `unitair::guidance::State` object
+################################################################################
+initial_state:
+  # Position in world-coordinates of the body-origin
+  pos: [0, 0, 0]  # m
+  # Velocity in body-coordinates of the body-origin relative to the world-frame
+  vel: [0, 0, 0]  # m/s
+  # Orientation of body-coordinates relative to world-coordinates
+  ori: {w: 1, x: 0, y: -1, z: 0}  # (will be unitized)
